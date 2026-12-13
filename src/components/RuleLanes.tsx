@@ -41,10 +41,8 @@ export function RuleLanes() {
     <section className="rules" id="why-this-rule" aria-labelledby="rules-title">
       <div>
         <h2 id="rules-title">Why the queue uses “{RULES[QUEUE_RULE].name}”</h2>
-        <p>
-          Two auto-clear rules were compared on eight orders a person had already checked. A good rule auto-clears as many as it
-          can and gets none wrong. This one got none wrong, but eight orders cannot prove it safe.
-        </p>
+        <p>Two auto-clear rules were compared on eight orders a person had already checked. A good rule auto-clears as many as it can and gets none wrong.</p>
+        <p>This one got none wrong, but eight orders are too few to prove it safe.</p>
       </div>
 
       <div className="terms">
