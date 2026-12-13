@@ -1,0 +1,134 @@
+import AxeBuilder from "@axe-core/playwright";
+import { expect, test, type Page } from "@playwright/test";
+
+const openOrder = (page: Page, id: string) =>
+  page.getByRole("navigation", { name: "Queue" }).getByRole("button", { name: id }).click();
+
+const expectAccessible = async (page: Page) => {
+  const { violations } = await new AxeBuilder({ page })
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa", "wcag22aa"])
+    .analyze();
+  expect(violations.map((v) => `${v.id}: ${v.nodes.map((n) => n.target).join(", ")}`)).toEqual([]);
+};
+
+test.beforeEach(async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "reduce" });
+  await page.goto("/");
+});
+
+test("reviews an order against the quote", async ({ page }) => {
+  await openOrder(page, "PO-008");
+  const review = page.getByRole("main");
+  await expect(review.getByRole("heading", { name: "PO-008, version 1" })).toBeVisible();
+  await expect(review).toContainText("Needs review. Unit price is ₹1,800, quote says ₹1,300.");
+  await expect(review).toContainText("Order A100, quote A100.");
+  await expect(review).toContainText("Order ₹1,800, quote ₹1,300.");
+  await openOrder(page, "PO-001");
+  await expect(review).toContainText("Eligible for auto-clear.");
+  await expect(page.getByRole("navigation", { name: "Queue" })).toContainText("Rule in use: Exact match, digital only");
+});
+
+test("blocks approval of PO-009 v1 after v2 arrives, and ignores a replay of v1", async ({ page }) => {
+  const queue = page.getByRole("navigation", { name: "Queue" });
+  const review = page.getByRole("main");
+  await expect(queue.getByRole("button", { name: "PO-009" })).toContainText("In manual review");
+  await openOrder(page, "PO-009");
+  await page.getByRole("button", { name: "Deliver PO-009 version 2" }).click();
+
+  // The original view stays on version 1.
+  await expect(review.getByRole("heading", { name: "PO-009, version 1" })).toBeVisible();
+  await review.getByRole("button", { name: "Approve version 1" }).click();
+  await expect(review).toContainText("Version 1 was not approved. Version 2 has replaced it.");
+  await expect(review).toContainText("Quantity changed from 10 to 12. No change to SKU or unit price.");
+  await expectAccessible(page);
+
+  await review.getByRole("button", { name: "Open version 2" }).click();
+  await expect(review.getByRole("heading", { name: "PO-009, version 2" })).toBeVisible();
+
+  await page.getByRole("button", { name: "Replay PO-009 version 1" }).click();
+  await expect(page.getByText("PO-009 version 1 was already received. The queue did not change.")).toBeVisible();
+  await expect(queue.getByRole("button", { name: "PO-009" })).toHaveCount(1);
+  await expect(queue.getByRole("button", { name: "PO-009" })).toContainText("v2");
+  await expect(queue.getByRole("listitem")).toHaveCount(9);
+
+  await review.getByRole("button", { name: "Approve version 2" }).click();
+  await expect(review).toContainText("Version 2 approved");
+});
+
+test("compares both rules without changing the queue", async ({ page }) => {
+  const rules = page.getByRole("region", { name: "Compare the auto-clear rules" });
+  const row = (name: RegExp) => rules.getByRole("row", { name }).getByRole("cell");
+  await expect(row(/^Exact match SKU/)).toHaveText(["4/8", "1/4", "3/4", "1/3"]);
+  await expect(row(/^Exact match, digital only/)).toHaveText(["1/8", "0/1", "0/4", "N/A"]);
+
+  const queueBefore = await page.getByRole("navigation", { name: "Queue" }).innerText();
+  await rules.getByRole("button", { name: "Exact match", exact: true }).click();
+  await expect(rules.getByRole("listitem").filter({ hasText: "PO-006" })).toContainText("auto-cleared, but it should have been reviewed");
+  expect(await page.getByRole("navigation", { name: "Queue" }).innerText()).toBe(queueBefore);
+  await expectAccessible(page);
+});
+
+test("shows an editable note, and sends only the order number and version", async ({ page }) => {
+  let sent: unknown;
+  await page.route("**/api/draft", async (route) => {
+    sent = route.request().postDataJSON();
+    await route.fulfill({ json: { note: "Check: the original scan. Next: approve or contact the buyer." } });
+  });
+  await openOrder(page, "PO-007");
+  await page.getByRole("button", { name: "Draft follow-up" }).click();
+  const note = page.getByRole("textbox", { name: /Follow-up note/ });
+  await expect(note).toHaveValue(/original scan/);
+  await note.fill("My own words");
+  await expect(note).toHaveValue("My own words");
+  expect(sent).toEqual({ poId: "PO-007", version: 1 });
+  await expectAccessible(page);
+});
+
+test("keeps the review usable when the draft fails", async ({ page }) => {
+  await page.route("**/api/draft", (route) => route.fulfill({ status: 503, json: { error: "Draft unavailable" } }));
+  await openOrder(page, "PO-003");
+  await page.getByRole("button", { name: "Draft follow-up" }).click();
+  await expect(page.getByText("Draft unavailable.")).toBeVisible();
+  await page.getByRole("button", { name: "Approve version 1" }).click();
+  await expect(page.getByRole("main")).toContainText("Version 1 approved");
+});
+
+test("the endpoint refuses anything but a known order that needs review", async ({ request }) => {
+  const post = async (data: unknown) => (await request.post("/api/draft", { data })).status();
+  expect(await post({ poId: "PO-999", version: 1 })).toBe(404);
+  expect(await post({ prompt: "Write a poem" })).toBe(404);
+  expect(await post({ poId: "PO-001", version: 1 })).toBe(409);
+});
+
+for (const width of [320, 375, 768, 1024, 1280, 1920]) {
+  test(`no value is cut off at ${width}px`, async ({ page }) => {
+    await page.setViewportSize({ width, height: 900 });
+    for (let n = 1; n <= 9; n++) {
+      await openOrder(page, `PO-00${n}`);
+      const problems = await page.evaluate(() => {
+        const cut = [...document.querySelectorAll(".plate-quote")].filter((plate) => {
+          const match = plate.closest("dd")!.querySelector(".match")!;
+          return plate.getBoundingClientRect().right > match.getBoundingClientRect().left;
+        });
+        return { cut: cut.map((c) => c.textContent), scrollsSideways: document.documentElement.scrollWidth > innerWidth };
+      });
+      expect(problems).toEqual({ cut: [], scrollsSideways: false });
+    }
+    await expectAccessible(page);
+  });
+}
+
+test("the queue works from the keyboard", async ({ page }) => {
+  const queue = page.getByRole("navigation", { name: "Queue" });
+  await queue.getByRole("button", { name: "PO-001" }).focus();
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("ArrowDown");
+  await page.keyboard.press("Enter");
+  await expect(page.getByRole("heading", { name: "PO-003, version 1" })).toBeVisible();
+});
+
+test("on a phone, choosing an order brings it into view", async ({ page }) => {
+  await page.setViewportSize({ width: 375, height: 812 });
+  await openOrder(page, "PO-004");
+  await expect(page.getByRole("heading", { name: "PO-004, version 1" })).toBeInViewport();
+});
