@@ -88,7 +88,7 @@ export function ReviewDesk() {
               </p>
               <p className="muted">
                 {viewed.source} order, price confidence {viewed.priceConfidence.toFixed(2)}.
-                {order.manualReview && " In manual review, so an operator must check it."}
+                {order.manualReview && !approved && " In manual review, so an operator must check it."}
               </p>
             </div>
             {approved ? (

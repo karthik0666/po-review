@@ -53,6 +53,8 @@ test("blocks approval of PO-009 v1 after v2 arrives, and ignores a replay of v1"
 
   await review.getByRole("button", { name: "Approve version 2" }).click();
   await expect(review).toContainText("Version 2 approved");
+  await expect(review).not.toContainText("In manual review");
+  await expect(queue.getByRole("button", { name: "PO-009" })).toContainText("Approved");
 });
 
 test("compares both rules without changing the queue", async ({ page }) => {
