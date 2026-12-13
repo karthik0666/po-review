@@ -62,8 +62,15 @@ test("blocks approval of PO-009 v1 after v2 arrives, and ignores a replay of v1"
 test("compares both rules without changing the queue", async ({ page }) => {
   const rules = page.getByRole("region", { name: "Why the queue uses" });
   const row = (name: RegExp) => rules.getByRole("row", { name }).getByRole("cell");
-  await expect(row(/^Exact match SKU/)).toHaveText(["4/8", "1/4", "3/4", "1/3"]);
+  await expect(row(/^Exact match \d/)).toHaveText(["4/8", "1/4", "3/4", "1/3"]);
   await expect(row(/^Exact match, digital only/)).toHaveText(["1/8", "0/1", "0/4", "N/A"]);
+
+  await rules.getByRole("button", { name: "Scans only" }).click();
+  const help = rules.getByRole("group", { name: "About scans only" });
+  await expect(help).toContainText("N/A means the rule auto-cleared no scans");
+  await expectAccessible(page);
+  await page.keyboard.press("Escape");
+  await expect(help).toBeHidden();
 
   const queueBefore = await page.getByRole("navigation", { name: "Queue" }).innerText();
   await rules.getByRole("button", { name: "Exact match", exact: true }).click();

@@ -17,9 +17,21 @@ const results = (Object.keys(RULES) as RuleId[]).map((id) => ({
 
 /** What to notice in the lanes, for someone seeing them for the first time. */
 const LANE_NOTES: Record<RuleId, string> = {
-  exact: "Every order that matches the quote is auto-cleared, including PO-006, which should have been reviewed.",
+  exact: "Every order that matches the quote is auto-cleared. PO-006 is incorrect: its scan was read as ₹1,300, but the actual price was ₹1,800.",
   "exact-digital": "Only a digital order that matches the quote is auto-cleared. Every scan waits for an operator.",
 };
+
+/** Opens the popup with this id. The browser handles closing it, focus and the expanded state. */
+function ScoreHelpButton({ id, label }: { id: string; label: string }) {
+  return (
+    <button type="button" className="score-help-button" popoverTarget={id}>
+      {label}
+      <svg width="12" height="8" viewBox="0 0 12 8" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M1.5 1.5 6 6l4.5-4.5" />
+      </svg>
+    </button>
+  );
+}
 
 export function RuleLanes() {
   const [shown, setShown] = useState<RuleId>(QUEUE_RULE);
@@ -30,23 +42,23 @@ export function RuleLanes() {
       <div>
         <h2 id="rules-title">Why the queue uses “{RULES[QUEUE_RULE].name}”</h2>
         <p>
-          Two auto-clear rules were compared on eight orders that a person had already checked. A good rule auto-clears as many
-          orders as it can and gets none of them wrong.
+          Two auto-clear rules were compared on eight orders a person had already checked. A good rule auto-clears as many as it
+          can and gets none wrong. This one got none wrong, but eight orders cannot prove it safe.
         </p>
       </div>
 
-      <div className="reasons">
+      <div className="terms">
         <div>
-          <h3>Exact match lets a wrong order through</h3>
-          <p>It would auto-clear <span className="nowrap">PO-006</span>. The scan was read as ₹1,300, the same as the quote, but the actual price was ₹1,800.</p>
+          <h3>Exact match</h3>
+          <p>Auto-clears an order when its SKU, quantity and unit price all match the quote. It trusts the values as they were read, so a misread scan can still pass.</p>
         </div>
         <div>
-          <h3>Price confidence would not catch it</h3>
-          <p><span className="nowrap">PO-006</span> was wrong at 0.98 confidence, and <span className="nowrap">PO-007</span> was right at 0.62. A limit would keep the wrong one and stop the right one.</p>
+          <h3>Exact match, digital only</h3>
+          <p>Adds one condition: the order must be digital. Scans can be misread, so they always go to an operator. Safer, but more manual work.</p>
         </div>
         <div>
-          <h3>Digital only is safer, but slower</h3>
-          <p>It gets none wrong here, but two correct scans, <span className="nowrap">PO-005</span> and <span className="nowrap">PO-007</span>, need review. Eight orders cannot prove it safe.</p>
+          <h3>Price confidence</h3>
+          <p>How sure the software is that it read the price correctly, from 0 to 1. A high score can still be wrong, so neither rule relies on it.</p>
         </div>
       </div>
 
@@ -56,8 +68,8 @@ export function RuleLanes() {
           <thead>
             <tr>
               <th scope="col" rowSpan={2}>Rule</th>
-              <th scope="colgroup" colSpan={2}><span>All orders</span></th>
-              <th scope="colgroup" colSpan={2}><span>Scans only</span></th>
+              <th scope="colgroup" colSpan={2}><span><ScoreHelpButton id="about-all" label="All orders" /></span></th>
+              <th scope="colgroup" colSpan={2}><span><ScoreHelpButton id="about-scans" label="Scans only" /></span></th>
             </tr>
             <tr>
               {["all", "scans"].map((group) => (
@@ -73,7 +85,6 @@ export function RuleLanes() {
               <tr key={rule.id}>
                 <th scope="row">
                   {rule.name}
-                  <small>{rule.description}</small>
                 </th>
                 <td data-label="Auto-clears / total">{ratio(rule.overall.clears, rule.overall.total)}</td>
                 <td data-label="Incorrect clears / auto-clears">{ratio(rule.overall.incorrect, rule.overall.clears)}</td>
@@ -83,9 +94,21 @@ export function RuleLanes() {
             ))}
           </tbody>
         </table>
-        <p className="muted">
-          An auto-clear is incorrect when the person who checked the order said it needed review. N/A means no scans were auto-cleared.
-        </p>
+
+        <div popover="auto" id="about-all" className="score-help" role="group" aria-label="About all orders">
+          <p>Digital and scanned orders, counted together.</p>
+          <h4>Auto-clears / total</h4>
+          <p>How many orders the rule would approve without an operator, out of every order. Higher means less manual work.</p>
+          <h4>Incorrect clears / auto-clears</h4>
+          <p>How many of those were wrong, because the person who checked the order said it needed review. Lower is safer.</p>
+        </div>
+        <div popover="auto" id="about-scans" className="score-help" role="group" aria-label="About scans only">
+          <p>Only orders that arrived as a scan. They are scored separately because software reads the values and can misread them.</p>
+          <h4>Auto-clears / total</h4>
+          <p>How many scans the rule would approve without an operator, out of every scan.</p>
+          <h4>Incorrect clears / auto-clears</h4>
+          <p>How many of those were wrong. N/A means the rule auto-cleared no scans, so there is nothing to score.</p>
+        </div>
       </div>
 
       <div className="by-order">

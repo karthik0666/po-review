@@ -213,7 +213,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
   border-top: 2px solid var(--ink);
   scroll-margin-top: 0.5rem;
 }
-.reasons { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem 3rem; }
+.terms { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem 3rem; }
 .by-order { display: grid; gap: 1rem; }
 .by-order-head { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: end; gap: 0.75rem 1.5rem; }
 .rule-picker { display: flex; flex-wrap: wrap; gap: 0.5rem; }
@@ -252,12 +252,36 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .scores thead th[colspan] span { display: block; padding-bottom: 0.25rem; border-bottom: 1px solid var(--rule); text-align: center; }
 .scores tbody tr > * { border-top: 1px solid var(--rule); }
 .scores td { font-size: 1.25rem; }
+.scores tbody th { vertical-align: middle; }
+
+.score-help-button { display: inline-flex; align-items: center; gap: 0.5rem; min-height: 28px; padding: 0 0.625rem; border: 0; border-radius: 14px; background: none; font-weight: 650; }
+.score-help-button svg { transition: transform 200ms var(--ease-out); }
+@media (hover: hover) { .score-help-button:hover { background: #dde4ec; } }
+.scores:has(#about-all:popover-open) [popovertarget="about-all"] svg,
+.scores:has(#about-scans:popover-open) [popovertarget="about-scans"] svg { transform: rotate(180deg); }
+
+.score-help {
+  width: min(23rem, calc(100vw - 2rem));
+  padding: 1rem 1.25rem 1.125rem;
+  border: 2px solid var(--ink);
+  border-radius: 20px;
+  background: var(--sheet);
+  color: var(--ink);
+  transform-origin: top;
+  transition: opacity 180ms var(--ease-out), transform 180ms var(--ease-out);
+}
+@starting-style { .score-help:popover-open { opacity: 0; transform: translateY(-6px) scale(0.98); } }
+.score-help h4 { margin: 0.75rem 0 0.125rem; font-size: 1rem; font-weight: 650; }
+/* Opens under its button. Browsers without anchor positioning show it centred. */
+@supports (position-area: bottom) {
+  .score-help { inset: auto; margin: 0.375rem 1rem; position-area: bottom; position-try-fallbacks: flip-block; }
+}
 
 @media (max-width: 1200px) { .deliveries h2 { flex-basis: 100%; } }
 
 @media (max-width: 900px) {
   .desk { padding: 1.25rem 1rem 2.5rem; }
-  .bench, .reasons { grid-template-columns: minmax(0, 1fr); }
+  .bench, .terms { grid-template-columns: minmax(0, 1fr); }
   .review { scroll-margin-top: 1rem; }
 }
 
@@ -271,7 +295,11 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .lanes small { font-size: clamp(0.625rem, 3.2vw, 0.75rem); }
 
   /* Five columns do not fit, so each rule becomes its own block */
-  .scores thead { display: none; }
+  .scores thead, .scores thead tr { display: block; }
+  .scores thead tr + tr, .scores thead th[rowspan] { display: none; }
+  .scores thead th[colspan] { display: inline-block; padding: 0 0.5rem 0 0; }
+  .scores thead th[colspan] span { border: 0; }
+  .score-help-button { min-height: 42px; border-radius: 21px; border: 2px solid var(--line); padding: 0 1rem; }
   .scores tbody tr > * { border: 0; }
   .scores tbody tr { display: grid; grid-template-columns: 1fr 1fr; gap: 0.5rem 1rem; padding: 0.75rem 0; }
   .scores tbody th { grid-column: 1 / -1; width: auto; padding: 0; }

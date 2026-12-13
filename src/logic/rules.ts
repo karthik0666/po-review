@@ -8,12 +8,9 @@ export type Recommendation = {
   reason: string;
 };
 
-export const RULES: Record<RuleId, { name: string; description: string }> = {
-  exact: { name: "Exact match", description: "SKU, quantity and unit price match the quote." },
-  "exact-digital": {
-    name: "Exact match, digital only",
-    description: "Exact match, and the order is digital, not a scan.",
-  },
+export const RULES: Record<RuleId, { name: string }> = {
+  exact: { name: "Exact match" },
+  "exact-digital": { name: "Exact match, digital only" },
 };
 
 /**
