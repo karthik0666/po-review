@@ -9,7 +9,7 @@ Each phase uses the output of the one before it. Status is as of 2026-12-13.
 | 3. System design | Requirements, rule decision | Data model, module boundaries, API contract, failure states | Done |
 | 4. UI design | Workflow, data model | Three clickable directions, one chosen | Done |
 | 5. Build | Design, data model, API contract | Working app in `src/`, fixtures in `data/` | Done |
-| 6. Test | Requirements, running app | Unit and browser tests, list of bugs fixed | Done, except live LLM drafts |
+| 6. Test | Requirements, running app | Unit and browser tests, list of bugs fixed | Done |
 | 7. Deploy | Tested commit, Gemini key, Vercel project | Public URL running the same commit as the default branch | To do |
 | 8. Operate | Logs, operator feedback, new verified outcomes | Rule changes backed by data | After release |
 
@@ -25,7 +25,7 @@ Each phase uses the output of the one before it. Status is as of 2026-12-13.
 | R4 | Score two rules, overall and for scans. Show N/A for a zero denominator. | Logic test: scores. Browser test: compares rules |
 | R5 | Use verified outcomes only for scoring. | Logic and prompt tests: PO-006 |
 | R6 | Use the chosen rule in the queue and name it on screen. | Browser test: reviews an order |
-| R7 | Draft an editable note with an LLM on the server. A low-confidence scan says to check the original first. | Prompt tests. Live check pending |
+| R7 | Draft an editable note with an LLM on the server. A low-confidence scan says to check the original first. | Prompt tests, and live drafts for all eight orders that need review |
 | R8 | If the LLM fails, say so and keep the review usable. | Browser test: draft fails |
 
 **Assumptions:** one line item per order, one shared quote, state held in the browser, no sign-in.
@@ -89,6 +89,7 @@ Bugs found by tests and visual checks, and fixed before release:
 | Bug | Effect on the operator |
 |---|---|
 | Two long prices collided at 1024 px | A price could be misread |
+| The first LLM model often timed out on the free tier | Draft follow-up mostly failed |
 | Page scrolled sideways at 320 px | Hard to use on a small phone |
 | On a phone, an opened order stayed below the queue | Looked as if nothing happened |
 

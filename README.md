@@ -34,4 +34,5 @@ Everything except Draft follow-up works without a key.
 - **Manual review is separate from the recommendation.** PO-009 v1 matches the quote, so the rule finds it eligible, and it is still held for an operator.
 - **Verified outcomes only score the rules.** They are never passed to a rule, the queue or the LLM.
 - **The draft endpoint accepts an order number and version, not text.** It reads the fields from `data/`, so a public visitor cannot use it to run other prompts. Each note is cached for an hour to protect the key's quota.
+- **Two Gemini models.** On 2026-12-13 the free tier of `gemini-4-hydrogen` took 7 to 18 seconds and timed out on one of eight orders. `gemini-3.5-flash-lite` answered all eight, in under 3 seconds each, with notes of the same accuracy. It goes first and Hydrogen is the backup.
 - **State is local and buyer deliveries are triggered by hand.** Use the two buttons under Buyer deliveries to send PO-009 version 2, or version 1 again. Reloading the page restores the starting queue.
