@@ -36,7 +36,7 @@ export function recommend(rule: RuleId, order: Delivery, quote: Quote): Recommen
     const reason = mismatches
       .map((m) => `${FIELD_NAMES[m.field]} is ${formatField(m.field, m.to)}, quote says ${formatField(m.field, m.from)}.`)
       .join(" ");
-    return { eligible: false, reason };
+    return { eligible: false, reason: isLowConfidenceScan(order) ? `${reason} This is a low-confidence scan. Check the original.` : reason };
   }
   if (rule === "exact-digital" && order.source === "Scan") {
     return {

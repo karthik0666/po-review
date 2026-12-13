@@ -31,13 +31,15 @@ export function ReviewDesk() {
   // The exact version on screen. A new delivery never replaces it without the operator.
   const [viewed, setViewed] = useState<Delivery>(firstOpen);
   const [blocked, setBlocked] = useState(false);
-  const [deliveryNote, setDeliveryNote] = useState("");
+  const [deliveryNote, setDeliveryNote] = useState("Buyers can correct or resend an order at any time.");
+  const [followUps, setFollowUps] = useState<Record<string, string>>({});
   const review = useRef<HTMLElement>(null);
 
   const order = queue.find((o) => o.poId === viewed.poId)!;
   const current = currentVersion(order);
   const outdated = current.version !== viewed.version;
   const approved = order.approvedVersion === viewed.version;
+  const viewedKey = `${viewed.poId}-${viewed.version}`;
   const recommendation = recommend(QUEUE_RULE, viewed, quote);
 
   function open(delivery: Delivery) {
@@ -104,7 +106,9 @@ export function ReviewDesk() {
                 <strong>
                   {blocked
                     ? `Version ${viewed.version} was not approved. Version ${current.version} has replaced it.`
-                    : `Version ${current.version} was received while you were reviewing version ${viewed.version}.`}
+                    : approved
+                      ? `Version ${current.version} was received after version ${viewed.version} was approved, so it needs its own approval.`
+                      : `Version ${current.version} was received while you were reviewing version ${viewed.version}.`}
                 </strong>
                 <br />
                 {describeChanges(viewed, current)}
@@ -116,7 +120,13 @@ export function ReviewDesk() {
           <Comparison order={viewed} quote={quote} />
 
           {!recommendation.eligible && !approved && (
-            <FollowUp key={`${viewed.poId}-${viewed.version}`} order={viewed} outdated={outdated} />
+            <FollowUp
+              key={viewedKey}
+              order={viewed}
+              outdated={outdated}
+              note={followUps[viewedKey]}
+              onNote={(note) => setFollowUps((all) => ({ ...all, [viewedKey]: note }))}
+            />
           )}
 
           <section className="deliveries" aria-labelledby="deliveries-title">

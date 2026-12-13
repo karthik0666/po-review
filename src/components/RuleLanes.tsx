@@ -56,7 +56,7 @@ export function RuleLanes() {
         </div>
         <div>
           <h3>Price confidence</h3>
-          <p>How sure the software is that it read the price correctly, from 0 to 1. A high score can still be wrong, so neither rule relies on it.</p>
+          <p>How sure the software is that it read the price correctly, <span className="nowrap">from 0 to 1.</span> A high score can still be wrong, so neither rule relies on it.</p>
         </div>
       </div>
 

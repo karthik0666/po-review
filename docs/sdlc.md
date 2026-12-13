@@ -87,6 +87,7 @@ These were found by tests or by looking at the screen, and fixed:
 - Buyer deliveries was off the bottom of a laptop screen, so the correction flow was easy to miss. The type is now smaller, and a test checks that a whole review fits.
 - The same thing had different names in different places, such as "agrees" and "match". Each idea now has one name.
 - The rule comparison at the bottom showed numbers without saying what they were for. It now opens with the reason for the rule, and the queue links to it.
+- An edited follow-up note disappeared when you opened another order. It is now kept until the page is reloaded.
 
 ## 7. Deploy
 

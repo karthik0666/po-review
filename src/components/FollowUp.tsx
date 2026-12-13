@@ -3,8 +3,6 @@
 import { useState } from "react";
 import type { Delivery } from "@/logic/types.ts";
 
-type Draft = { state: "idle" | "writing" | "failed" } | { state: "ready"; note: string };
-
 async function requestNote(order: Delivery): Promise<string> {
   const response = await fetch("/api/draft", {
     method: "POST",
@@ -16,36 +14,40 @@ async function requestNote(order: Delivery): Promise<string> {
   return ((await response.json()) as { note: string }).note;
 }
 
-export function FollowUp({ order, outdated }: { order: Delivery; outdated: boolean }) {
-  const [draft, setDraft] = useState<Draft>({ state: "idle" });
+type Props = { order: Delivery; outdated: boolean; note?: string; onNote: (note: string) => void };
+
+/** The note lives in the parent, so it survives opening another order. */
+export function FollowUp({ order, outdated, note, onNote }: Props) {
+  const [request, setRequest] = useState<"idle" | "writing" | "failed">("idle");
 
   async function write() {
-    setDraft({ state: "writing" });
+    setRequest("writing");
     try {
-      setDraft({ state: "ready", note: await requestNote(order) });
+      onNote(await requestNote(order));
+      setRequest("idle");
     } catch {
-      setDraft({ state: "failed" });
+      setRequest("failed");
     }
   }
 
   return (
     <section className="follow-up" aria-label="Follow-up note">
-      {draft.state === "ready" ? (
+      {note !== undefined ? (
         <>
           <label htmlFor="note">Follow-up note for version {order.version}. Drafted by AI, so check it before you act.</label>
-          <textarea id="note" rows={5} value={draft.note} onChange={(e) => setDraft({ state: "ready", note: e.target.value })} />
+          <textarea id="note" rows={5} value={note} onChange={(e) => onNote(e.target.value)} />
           {outdated && <p><strong>This note is out of date.</strong> It was written for version {order.version}.</p>}
         </>
       ) : (
         <div className="follow-up-actions">
-          <button type="button" className="button" onClick={write} disabled={draft.state === "writing" || outdated}>
-            {draft.state === "failed" ? "Try the draft again" : "Draft follow-up"}
+          <button type="button" className="button" onClick={write} disabled={request === "writing" || outdated}>
+            {request === "failed" ? "Try the draft again" : "Draft follow-up"}
           </button>
           <p role="status">
-            {draft.state === "writing" && (
+            {request === "writing" && (
               <><span className="register working" aria-hidden="true"><i /><i /></span> Writing the note</>
             )}
-            {draft.state === "failed" && "Draft unavailable. You can still review and approve this order."}
+            {request === "failed" && "Draft unavailable. You can still review and approve this order."}
           </p>
         </div>
       )}

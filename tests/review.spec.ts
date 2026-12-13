@@ -20,7 +20,7 @@ test("reviews an order against the quote", async ({ page }) => {
   await openOrder(page, "PO-008");
   const review = page.getByRole("main");
   await expect(review.getByRole("heading", { name: "PO-008, version 1" })).toBeVisible();
-  await expect(review).toContainText("Needs review. Unit price is ₹1,800, quote says ₹1,300.");
+  await expect(review).toContainText("Needs review. Unit price is ₹1,800, quote says ₹1,300. This is a low-confidence scan. Check the original.");
   await expect(review).toContainText("Order A100, quote A100.");
   await expect(review).toContainText("Order ₹1,800, quote ₹1,300.");
   await openOrder(page, "PO-001");
@@ -59,6 +59,15 @@ test("blocks approval of PO-009 v1 after v2 arrives, and ignores a replay of v1"
   await expect(queue.getByRole("button", { name: "PO-009" })).toContainText("Approved");
 });
 
+test("a correction after approval needs its own approval", async ({ page }) => {
+  const review = page.getByRole("main");
+  await openOrder(page, "PO-009");
+  await review.getByRole("button", { name: "Approve version 1" }).click();
+  await page.getByRole("button", { name: "Receive PO-009 version 2" }).click();
+  await expect(review).toContainText("Version 2 was received after version 1 was approved, so it needs its own approval.");
+  await expect(page.getByRole("navigation", { name: "Queue" }).getByRole("button", { name: "PO-009" })).toContainText("In manual review");
+});
+
 test("compares both rules without changing the queue", async ({ page }) => {
   const rules = page.getByRole("region", { name: "Why the queue uses" });
   const row = (name: RegExp) => rules.getByRole("row", { name }).getByRole("cell");
@@ -90,6 +99,8 @@ test("shows an editable note, and sends only the order number and version", asyn
   const note = page.getByRole("textbox", { name: /Follow-up note/ });
   await expect(note).toHaveValue(/original scan/);
   await note.fill("My own words");
+  await openOrder(page, "PO-001");
+  await openOrder(page, "PO-007");
   await expect(note).toHaveValue("My own words");
   expect(sent).toEqual({ poId: "PO-007", version: 1 });
   await expectAccessible(page);
