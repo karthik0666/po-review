@@ -75,6 +75,7 @@ export function ReviewDesk() {
         <h1>Purchase order review</h1>
         <p className="muted">
           Check each order against the approved quote. Auto-clear means an order can be approved without an operator checking it.
+          Each time a buyer corrects an order, it gets a new version.
         </p>
       </header>
 
