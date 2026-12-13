@@ -1,38 +1,55 @@
 # Purchase order review
 
-One screen for checking purchase orders against an approved quote before accepting them.
+A distributor gets a purchase order and has to check it against the quote they approved. This app puts both on one screen, says whether they match, and stops you from approving an order the buyer has since corrected.
 
-## Run it
+Live app: https://po-review-xi.vercel.app
+
+## Running it
 
 ```bash
 npm install
-cp .env.example .env.local   # add a Gemini key, used on the server only
+cp .env.example .env.local   # put your Gemini key in here
 npm run dev
 ```
 
-Everything except Draft follow-up works without a key.
+You can skip the key if you only want to look around. Everything works without it except Draft follow-up, which will tell you the draft is unavailable.
 
-| Command | Checks |
+There are two sets of tests. `npm test` covers the logic: versions, rules, scoring, and what gets sent to the LLM. `npm run test:e2e` opens Chrome and goes through the whole workflow, checks accessibility (WCAG 2.2 AA), and makes sure nothing is cut off between 320 and 1920 px wide.
+
+## What "auto-clear" means
+
+An order is eligible for auto-clear when the rule thinks it can be approved without an operator checking it. Anything else needs review. The app only recommends. It never approves an order by itself.
+
+## Trying the correction flow
+
+1. Open PO-009. It starts on version 1, in manual review.
+2. Under Buyer deliveries, click **Receive PO-009 version 2**. Your screen stays on version 1 and tells you a newer one came in.
+3. Click **Approve version 1**. It's refused, and you see that the quantity went from 10 to 12.
+4. Open version 2, then click **Receive PO-009 version 1 again**. Nothing changes: there is still one PO-009 and version 2 is still current.
+
+Everything is kept in the browser, so reloading the page puts the queue back to the start.
+
+## Why it works this way
+
+**The second rule only clears digital orders.** A confidence limit was the obvious choice, but the data argues against it. PO-006 was misread at 0.98 confidence, and PO-007 was read correctly at 0.62. A limit of 0.90 would let the bad one through and hold back the good one. Clearing only digital orders gives no incorrect clears here, but PO-005 and PO-007 now need a person even though they were fine. Eight orders can't prove a rule is safe, so treat this as a starting point.
+
+**You approve the version you're looking at.** If a newer version comes in, the approval is refused. That check is in `src/logic/versions.ts`, so it doesn't depend on a button being hidden.
+
+**Manual review and the rule are separate things.** PO-009 version 1 matches the quote, so the rule calls it eligible. It is still in manual review, and the screen shows both.
+
+**Verified outcomes are only used for scoring.** They sit in their own file, and the rules, the queue and the LLM never see them.
+
+**The draft endpoint takes an order number and a version, nothing else.** The app is public, and this way nobody can use the key to run their own prompts. Notes are cached for an hour, which saves quota.
+
+**There are two Gemini models.** On the free tier, `gemini-4-hydrogen` was slow (7 to 18 seconds) and timed out on one order in eight. `gemini-3.5-flash-lite` answered all eight in under 3 seconds each, and its notes were just as accurate. So Flash-Lite goes first and Hydrogen steps in if it fails.
+
+## Finding your way around
+
+| Path | What's there |
 |---|---|
-| `npm test` | Version handling, rules, scoring, the LLM prompt and its failure cases |
-| `npm run test:e2e` | The full workflow in Chrome, WCAG 2.2 AA rules, and layout from 320 to 1920 px |
-
-## Where things are
-
-| Path | Contents |
-|---|---|
-| `src/components/`, `src/app/` | Review screen |
-| `src/app/api/draft/` | Server-side LLM endpoint |
-| `src/logic/` | Version handling, clearance rules and evaluation. No React. |
-| `data/` | Quote, deliveries, and verified outcomes in their own file |
-| `docs/sdlc.md` | What went into and came out of each phase |
-
-## Decisions
-
-- **The second rule is "digital only", not a confidence threshold.** PO-006 was misread at 0.98 confidence. A 0.90 threshold still clears it and drops PO-007, which was correct. Digital only makes no incorrect clears on this sample, and costs two correct ones. Eight orders are too few to prove it safe.
-- **Approval is tied to the version on screen.** A new delivery never replaces an open view. Approving an outdated version is refused in `src/logic/versions.ts`, not only in the UI.
-- **Manual review is separate from the recommendation.** PO-009 v1 matches the quote, so the rule finds it eligible, and it is still held for an operator.
-- **Verified outcomes only score the rules.** They are never passed to a rule, the queue or the LLM.
-- **The draft endpoint accepts an order number and version, not text.** It reads the fields from `data/`, so a public visitor cannot use it to run other prompts. Each note is cached for an hour to protect the key's quota.
-- **Two Gemini models.** On 2026-12-13 the free tier of `gemini-4-hydrogen` took 7 to 18 seconds and timed out on one of eight orders. `gemini-3.5-flash-lite` answered all eight, in under 3 seconds each, with notes of the same accuracy. It goes first and Hydrogen is the backup.
-- **State is local and buyer deliveries are triggered by hand.** Use the two buttons under Buyer deliveries to send PO-009 version 2, or version 1 again. Reloading the page restores the starting queue.
+| `src/app/`, `src/components/` | The review screen |
+| `src/app/api/draft/` | The server-side LLM endpoint |
+| `src/logic/` | Version handling, clearance rules and evaluation |
+| `data/` | The quote, the orders and the verified outcomes |
+| `tests/` | Browser tests |
+| `docs/sdlc.md` | How the project went from brief to deployment |
