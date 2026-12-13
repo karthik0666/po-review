@@ -33,7 +33,7 @@ test("blocks approval of PO-009 v1 after v2 arrives, and ignores a replay of v1"
   const review = page.getByRole("main");
   await expect(queue.getByRole("button", { name: "PO-009" })).toContainText("In manual review");
   await openOrder(page, "PO-009");
-  await page.getByRole("button", { name: "Deliver PO-009 version 2" }).click();
+  await page.getByRole("button", { name: "Receive PO-009 version 2" }).click();
 
   // The original view stays on version 1.
   await expect(review.getByRole("heading", { name: "PO-009, version 1" })).toBeVisible();
@@ -45,7 +45,7 @@ test("blocks approval of PO-009 v1 after v2 arrives, and ignores a replay of v1"
   await review.getByRole("button", { name: "Open version 2" }).click();
   await expect(review.getByRole("heading", { name: "PO-009, version 2" })).toBeVisible();
 
-  await page.getByRole("button", { name: "Replay PO-009 version 1" }).click();
+  await page.getByRole("button", { name: "Receive PO-009 version 1 again" }).click();
   await expect(page.getByText("PO-009 version 1 was already received. The queue did not change.")).toBeVisible();
   await expect(queue.getByRole("button", { name: "PO-009" })).toHaveCount(1);
   await expect(queue.getByRole("button", { name: "PO-009" })).toContainText("v2");

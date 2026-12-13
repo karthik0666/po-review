@@ -23,7 +23,7 @@ export function RuleLanes() {
     <section className="rules" aria-labelledby="rules-title">
       <div className="rules-intro">
         <h2 id="rules-title">Compare the auto-clear rules</h2>
-        <p>Pick a rule to see which of the eight sample orders it would clear. This does not change the queue.</p>
+        <p>Pick a rule to see which of the eight verified orders it would clear. This does not change the queue.</p>
         <div className="rule-picker" role="group" aria-label="Rule shown in the lanes">
           {results.map((rule) => (
             <button type="button" key={rule.id} className="button" aria-pressed={rule.id === shown} onClick={() => setShown(rule.id)}>

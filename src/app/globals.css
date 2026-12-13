@@ -56,7 +56,6 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .button:disabled { border-color: var(--line); color: var(--muted); cursor: default; }
 .button.solid, .button[aria-pressed="true"] { background: var(--ink); color: var(--sheet); }
 .button.quiet { border-color: var(--line); font-weight: 500; }
-.link { min-height: 44px; border: 0; background: none; text-decoration: underline; text-underline-offset: 3px; }
 
 /* Layout */
 

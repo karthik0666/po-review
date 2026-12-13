@@ -67,12 +67,6 @@ export function ReviewDesk() {
     else setBlocked(true);
   }
 
-  function reset() {
-    setQueue(startingQueue());
-    open(firstOpen);
-    setDeliveryNote("");
-  }
-
   return (
     <div className="desk">
       <header className="masthead">
@@ -128,10 +122,9 @@ export function ReviewDesk() {
           )}
 
           <section className="deliveries" aria-labelledby="deliveries-title">
-            <h2 id="deliveries-title">Simulate a delivery</h2>
-            <button type="button" className="button quiet" onClick={() => deliver(po009v2)}>Deliver PO-009 version 2</button>
-            <button type="button" className="button quiet" onClick={() => deliver(po009v1)}>Replay PO-009 version 1</button>
-            <button type="button" className="link" onClick={reset}>Reset the demo</button>
+            <h2 id="deliveries-title">Buyer deliveries</h2>
+            <button type="button" className="button quiet" onClick={() => deliver(po009v2)}>Receive PO-009 version 2</button>
+            <button type="button" className="button quiet" onClick={() => deliver(po009v1)}>Receive PO-009 version 1 again</button>
             <p role="status">{deliveryNote}</p>
           </section>
         </main>
