@@ -11,7 +11,7 @@ Write to the operator, not to the buyer. Use plain text, at most 80 words, in ex
 Start the first with "Check:" and say what to check. Start the second with "Next:" and say what to do next.
 Use only the facts given. Do not guess the cause of a difference, and do not invent names, dates, prices or policies.`;
 
-const SCAN_GUIDANCE = `This is a scan, so software extracted the values and may have misread them. The check is to compare them with the original document. The next step depends on what the original says: approve if it agrees with the quote, or contact the buyer if it does not.`;
+const SCAN_GUIDANCE = `This is a scan, so software extracted the values and may have misread them. The check is to compare them with the original document. The next step depends on what the original says: approve if it matches the quote, or contact the buyer if it does not.`;
 
 const DIGITAL_GUIDANCE = `This is a digital order, so the difference is in the order itself and is not a reading error. The check is the field that differs, with both values. The next step is to contact the buyer to confirm which value is right, and to hold the order until a corrected order or an updated quote arrives.`;
 

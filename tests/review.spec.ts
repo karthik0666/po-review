@@ -46,7 +46,7 @@ test("blocks approval of PO-009 v1 after v2 arrives, and ignores a replay of v1"
   await expect(review.getByRole("heading", { name: "PO-009, version 2" })).toBeVisible();
 
   await page.getByRole("button", { name: "Receive PO-009 version 1 again" }).click();
-  await expect(page.getByText("PO-009 version 1 was already received. The queue did not change.")).toBeVisible();
+  await expect(page.getByText("PO-009 version 1 was already received. Nothing changed.")).toBeVisible();
   await expect(queue.getByRole("button", { name: "PO-009" })).toHaveCount(1);
   await expect(queue.getByRole("button", { name: "PO-009" })).toContainText("v2");
   await expect(queue.getByRole("listitem")).toHaveCount(9);
@@ -63,7 +63,7 @@ test("compares both rules without changing the queue", async ({ page }) => {
 
   const queueBefore = await page.getByRole("navigation", { name: "Queue" }).innerText();
   await rules.getByRole("button", { name: "Exact match", exact: true }).click();
-  await expect(rules.getByRole("listitem").filter({ hasText: "PO-006" })).toContainText("auto-cleared, but it should have been reviewed");
+  await expect(rules.getByRole("listitem").filter({ hasText: "PO-006" })).toContainText("eligible for auto-clear, but its verified outcome is Review");
   expect(await page.getByRole("navigation", { name: "Queue" }).innerText()).toBe(queueBefore);
   await expectAccessible(page);
 });
@@ -115,6 +115,16 @@ for (const width of [320, 375, 768, 1024, 1280, 1920]) {
       expect(problems).toEqual({ cut: [], scrollsSideways: false });
     }
     await expectAccessible(page);
+  });
+}
+
+for (const [width, height] of [[1280, 680], [1440, 760]]) {
+  test(`a whole review fits one ${width}x${height} screen`, async ({ page }) => {
+    await page.setViewportSize({ width, height });
+    for (const id of ["PO-002", "PO-009"]) {
+      await openOrder(page, id);
+      await expect(page.getByRole("region", { name: "Buyer deliveries" })).toBeInViewport({ ratio: 1 });
+    }
   });
 }
 

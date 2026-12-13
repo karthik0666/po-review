@@ -30,11 +30,11 @@ export function OrderQueue({ queue, viewedId, onOpen }: Props) {
       <ul className="queue">
         {queue.map((order) => {
           const current = currentVersion(order);
-          const agrees = differences(quote, current).length === 0;
+          const matches = differences(quote, current).length === 0;
           return (
             <li key={order.poId}>
               <button type="button" aria-current={order.poId === viewedId || undefined} onClick={() => onOpen(current)}>
-                <span className="register" data-agrees={agrees} aria-hidden="true"><i /><i /></span>
+                <span className="register" data-matches={matches} aria-hidden="true"><i /><i /></span>
                 <span>
                   <strong>{order.poId}</strong> <span className="muted">v{current.version}, {current.source.toLowerCase()}</span>
                   <br />

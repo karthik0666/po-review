@@ -56,7 +56,7 @@ export function ReviewDesk() {
     setQueue(next);
     setDeliveryNote(
       next === queue
-        ? `${delivery.poId} version ${delivery.version} was already received. The queue did not change.`
+        ? `${delivery.poId} version ${delivery.version} was already received. Nothing changed.`
         : `${delivery.poId} version ${delivery.version} received. It is now the current version.`,
     );
   }
@@ -71,11 +71,9 @@ export function ReviewDesk() {
     <div className="desk">
       <header className="masthead">
         <h1>Purchase order review</h1>
-        <ul className="key" aria-label="Colour key">
-          <li><i className="swatch swatch-order" />Order</li>
-          <li><i className="swatch swatch-quote" />Quote</li>
-          <li><i className="swatch swatch-both" />Both agree</li>
-        </ul>
+        <p className="muted">
+          Check each order against the approved quote. Auto-clear means an order can be approved without an operator checking it.
+        </p>
       </header>
 
       <div className="bench">
@@ -90,7 +88,7 @@ export function ReviewDesk() {
               </p>
               <p className="muted">
                 {viewed.source} order, price confidence {viewed.priceConfidence.toFixed(2)}.
-                {order.manualReview && " Held for manual review, whatever the rule recommends."}
+                {order.manualReview && " In manual review, so an operator must check it."}
               </p>
             </div>
             {approved ? (
@@ -106,7 +104,7 @@ export function ReviewDesk() {
                 <strong>
                   {blocked
                     ? `Version ${viewed.version} was not approved. Version ${current.version} has replaced it.`
-                    : `Version ${current.version} arrived while you were reviewing version ${viewed.version}.`}
+                    : `Version ${current.version} was received while you were reviewing version ${viewed.version}.`}
                 </strong>
                 <br />
                 {describeChanges(viewed, current)}
