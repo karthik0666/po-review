@@ -26,6 +26,8 @@ test("reviews an order against the quote", async ({ page }) => {
   await openOrder(page, "PO-001");
   await expect(review).toContainText("Eligible for auto-clear.");
   await expect(page.getByRole("navigation", { name: "Queue" })).toContainText("Rule in use: Exact match, digital only");
+  await page.getByRole("link", { name: "Why this rule?" }).click();
+  await expect(page.getByRole("heading", { name: /^Why the queue uses/ })).toBeInViewport();
 });
 
 test("blocks approval of PO-009 v1 after v2 arrives, and ignores a replay of v1", async ({ page }) => {
@@ -58,7 +60,7 @@ test("blocks approval of PO-009 v1 after v2 arrives, and ignores a replay of v1"
 });
 
 test("compares both rules without changing the queue", async ({ page }) => {
-  const rules = page.getByRole("region", { name: "Compare the auto-clear rules" });
+  const rules = page.getByRole("region", { name: "Why the queue uses" });
   const row = (name: RegExp) => rules.getByRole("row", { name }).getByRole("cell");
   await expect(row(/^Exact match SKU/)).toHaveText(["4/8", "1/4", "3/4", "1/3"]);
   await expect(row(/^Exact match, digital only/)).toHaveText(["1/8", "0/1", "0/4", "N/A"]);
