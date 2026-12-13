@@ -1,13 +1,19 @@
 import { formatField, isLowConfidenceScan } from "../../../logic/rules.ts";
 import type { Delivery, Quote } from "../../../logic/types.ts";
 
-const TIMEOUT_MS = 20_000;
+// Free-tier models are sometimes overloaded, so a second one covers for the first.
+const DEFAULT_MODEL = "gemini-3.5-flash-lite";
+const BACKUP_MODEL = "gemini-4-hydrogen";
+const TIMEOUT_MS = 12_000;
 
 const INSTRUCTIONS = `You write short internal notes for an operator at a distributor who is checking a purchase order against an approved quote.
 Write to the operator, not to the buyer. Use plain text, at most 80 words, in exactly two short paragraphs.
 Start the first with "Check:" and say what to check. Start the second with "Next:" and say what to do next.
-Use only the facts given. Do not guess the cause of a difference, and do not invent names, dates, prices or policies.
-If the order is a scan, the values were extracted by software and may be misread, so tell the operator to compare them with the original document.`;
+Use only the facts given. Do not guess the cause of a difference, and do not invent names, dates, prices or policies.`;
+
+const SCAN_GUIDANCE = `This is a scan, so software extracted the values and may have misread them. The check is to compare them with the original document. The next step depends on what the original says: approve if it agrees with the quote, or contact the buyer if it does not.`;
+
+const DIGITAL_GUIDANCE = `This is a digital order, so the difference is in the order itself and is not a reading error. The check is the field that differs, with both values. The next step is to contact the buyer to confirm which value is right, and to hold the order until a corrected order or an updated quote arrives.`;
 
 const LOW_CONFIDENCE_INSTRUCTION = `This is a low-confidence scan. Tell the operator to check the original document before contacting the buyer.`;
 
@@ -20,6 +26,7 @@ export function buildPrompt(order: Delivery, quote: Quote, reason: string) {
     `Order unit price (extracted): ${formatField("unitPrice", order.unitPrice)}. Quote unit price: ${formatField("unitPrice", quote.unitPrice)}`,
     `Price confidence: ${order.priceConfidence.toFixed(2)}`,
     `Why it needs review: ${reason}`,
+    order.source === "Scan" ? SCAN_GUIDANCE : DIGITAL_GUIDANCE,
   ];
   if (isLowConfidenceScan(order)) lines.push(LOW_CONFIDENCE_INSTRUCTION);
   return lines.join("\n");
@@ -33,8 +40,16 @@ type GeminiResponse = {
 export async function writeNote(order: Delivery, quote: Quote, reason: string): Promise<string> {
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new Error("GEMINI_API_KEY is not set");
-  const model = process.env.GEMINI_MODEL || "gemini-4-hydrogen";
+  const model = process.env.GEMINI_MODEL || DEFAULT_MODEL;
+  try {
+    return await askModel(model, key, order, quote, reason);
+  } catch (error) {
+    console.warn(`${model} failed, trying ${BACKUP_MODEL}:`, error instanceof Error ? error.message : error);
+    return askModel(BACKUP_MODEL, key, order, quote, reason);
+  }
+}
 
+async function askModel(model: string, key: string, order: Delivery, quote: Quote, reason: string) {
   const response = await fetch(
     `https://generativelanguage.googleapis.com/v1beta/models/${encodeURIComponent(model)}:generateContent`,
     {

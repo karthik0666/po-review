@@ -39,6 +39,17 @@ test("returns the note", async () => {
   assert.equal(await writeNote(order("PO-003"), quote, ""), "Check: the quantity.");
 });
 
+test("uses the backup model when the first one fails", async () => {
+  const asked: string[] = [];
+  globalThis.fetch = async (url) => {
+    asked.push(String(url).match(/models\/(.+):/)![1]);
+    if (asked.length === 1) return new Response(null, { status: 503 });
+    return Response.json({ candidates: [{ finishReason: "STOP", content: { parts: [{ text: "Check: the SKU." }] } }] });
+  };
+  assert.equal(await writeNote(order("PO-004"), quote, ""), "Check: the SKU.");
+  assert.deepEqual(asked, ["gemini-3.5-flash-lite", "gemini-4-hydrogen"]);
+});
+
 test("rejects provider errors, empty or cut-off notes, and a missing key", async () => {
   answer("x", "STOP", 429);
   await assert.rejects(writeNote(order("PO-003"), quote, ""), /429/);
