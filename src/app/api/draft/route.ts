@@ -8,8 +8,9 @@ export const maxDuration = 30;
 /**
  * One note per order version per hour. The endpoint is public and the key may be on a
  * free tier, so this caps what any visitor can spend. Errors are not cached.
+ * The cache outlives a deployment, so the deployment id keeps notes from an older prompt out.
  */
-const cachedNote = unstable_cache(writeNote, ["follow-up-note"], { revalidate: 3600 });
+const cachedNote = unstable_cache(writeNote, ["follow-up-note", process.env.VERCEL_DEPLOYMENT_ID ?? "local"], { revalidate: 3600 });
 
 /**
  * Takes only an order number and version. The fields come from our own data, so the

@@ -45,7 +45,7 @@ export function recommend(rule: RuleId, order: Delivery, quote: Quote): Recommen
     return {
       eligible: false,
       reason: isLowConfidenceScan(order)
-        ? `All three fields match, but this is a scan and price confidence is only ${order.priceConfidence.toFixed(2)}.`
+        ? "All three fields match, but this is a low-confidence scan. Check the original."
         : "All three fields match, but this is a scan. Scans can be misread even at high confidence.",
     };
   }
