@@ -1,0 +1,4 @@
+[
+  {"poId": "PO-009", "version": 1, "source": "Digital", "sku": "A100", "quantity": 10, "unitPrice": 1300, "priceConfidence": 0.99},
+  {"poId": "PO-009", "version": 2, "source": "Digital", "sku": "A100", "quantity": 12, "unitPrice": 1300, "priceConfidence": 0.99}
+]
