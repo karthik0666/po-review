@@ -38,15 +38,15 @@ export function RuleLanes() {
       <div className="reasons">
         <div>
           <h3>Exact match lets a wrong order through</h3>
-          <p>It would auto-clear PO-006. The scan was read as ₹1,300, the same as the quote, but the actual price was ₹1,800.</p>
+          <p>It would auto-clear <span className="nowrap">PO-006</span>. The scan was read as ₹1,300, the same as the quote, but the actual price was ₹1,800.</p>
         </div>
         <div>
           <h3>Price confidence would not catch it</h3>
-          <p>PO-006 was wrong at 0.98 confidence, and PO-007 was right at 0.62. A limit would keep the wrong one and stop the right one.</p>
+          <p><span className="nowrap">PO-006</span> was wrong at 0.98 confidence, and <span className="nowrap">PO-007</span> was right at 0.62. A limit would keep the wrong one and stop the right one.</p>
         </div>
         <div>
           <h3>Digital only is safer, but slower</h3>
-          <p>It gets none wrong here, but two correct scans, PO-005 and PO-007, need review. Eight orders cannot prove it safe.</p>
+          <p>It gets none wrong here, but two correct scans, <span className="nowrap">PO-005</span> and <span className="nowrap">PO-007</span>, need review. Eight orders cannot prove it safe.</p>
         </div>
       </div>
 

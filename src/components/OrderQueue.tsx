@@ -26,7 +26,7 @@ export function OrderQueue({ queue, viewedId, onOpen }: Props) {
   return (
     <nav aria-labelledby="queue-title" onKeyDown={moveFocus}>
       <h2 id="queue-title">Queue</h2>
-      <p className="muted">Rule in use: <strong>{RULES[QUEUE_RULE].name}</strong> <a href="#why-this-rule">Why this rule?</a></p>
+      <p className="muted">Rule in use: <strong className="nowrap">{RULES[QUEUE_RULE].name}</strong> <a href="#why-this-rule">Why this rule?</a></p>
       <p className="queue-key muted">
         <span className="register" data-matches="true" aria-hidden="true"><i /><i /></span> Matches quote
         <span className="register" data-matches="false" aria-hidden="true"><i /><i /></span> Differs

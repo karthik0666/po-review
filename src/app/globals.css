@@ -34,6 +34,7 @@ h3 { margin: 0 0 0.125rem; font-size: 1rem; font-weight: 650; }
 a { display: inline-block; color: inherit; text-underline-offset: 0.2em; }
 small { display: block; font-size: 0.875rem; font-weight: 400; color: var(--muted); }
 .muted { color: var(--muted); }
+.nowrap { white-space: nowrap; }
 
 :focus-visible { outline: 3px solid var(--order); outline-offset: 3px; }
 
