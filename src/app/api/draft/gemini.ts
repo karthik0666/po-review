@@ -1,10 +1,13 @@
+import { setTimeout as wait } from "node:timers/promises";
 import { formatField, isLowConfidenceScan } from "../../../logic/rules.ts";
 import type { Delivery, Quote } from "../../../logic/types.ts";
 
-// Free-tier models are sometimes overloaded, so a second one covers for the first.
+// Free-tier models stall at random, and asking again is usually faster than waiting.
 const DEFAULT_MODEL = "gemini-3.5-flash-lite";
 const BACKUP_MODEL = "gemini-4-hydrogen";
-const TIMEOUT_MS = 12_000;
+const SLOW_MS = 4_000;
+// The last of three requests starts after 8 s, so this keeps the total under the route's 30 s.
+const TIMEOUT_MS = 15_000;
 
 const INSTRUCTIONS = `You write short internal notes for an operator at a distributor who is checking a purchase order against an approved quote.
 Write to the operator, not to the buyer. Use plain text, at most 80 words, in exactly two short paragraphs.
@@ -41,12 +44,21 @@ export async function writeNote(order: Delivery, quote: Quote, reason: string): 
   const key = process.env.GEMINI_API_KEY;
   if (!key) throw new Error("GEMINI_API_KEY is not set");
   const model = process.env.GEMINI_MODEL || DEFAULT_MODEL;
-  try {
-    return await askModel(model, key, order, quote, reason);
-  } catch (error) {
-    console.warn(`${model} failed, trying ${BACKUP_MODEL}:`, error instanceof Error ? error.message : error);
-    return askModel(BACKUP_MODEL, key, order, quote, reason);
-  }
+  return firstNote([model, BACKUP_MODEL, model], (m) => askModel(m, key, order, quote, reason));
+}
+
+/** Asks the next model when one fails or is slow. The first note to arrive wins. */
+async function firstNote([model, ...rest]: string[], ask: (model: string) => Promise<string>): Promise<string> {
+  const asked = ask(model);
+  if (rest.length === 0) return asked;
+  const problem = await Promise.race([
+    asked.then(() => null, (error) => (error instanceof Error ? error.message : String(error))),
+    wait(SLOW_MS, `no answer in ${SLOW_MS} ms`, { ref: false }),
+  ]);
+  if (problem === null) return asked;
+  console.warn(`${model}: ${problem}. Asking ${rest[0]}.`);
+  const next = firstNote(rest, ask);
+  return Promise.any([asked, next]).catch(() => next);
 }
 
 async function askModel(model: string, key: string, order: Delivery, quote: Quote, reason: string) {

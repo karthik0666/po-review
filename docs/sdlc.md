@@ -88,6 +88,7 @@ These were found by tests or by looking at the screen, and fixed:
 - The same thing had different names in different places, such as "agrees" and "match". Each idea now has one name.
 - The rule comparison at the bottom showed numbers without saying what they were for. It now opens with the reason for the rule, and the queue links to it.
 - An edited follow-up note disappeared when you opened another order. It is now kept until the page is reloaded.
+- Gemini's free tier sometimes hung for over 12 seconds, twice in a row, and the draft failed. A slow request now starts a second one instead of waiting.
 
 ## 7. Deploy
 

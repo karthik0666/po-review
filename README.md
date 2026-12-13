@@ -41,7 +41,7 @@ Everything is kept in the browser, so reloading the page puts the queue back to 
 
 **The draft endpoint takes an order number and a version, nothing else.** The app is public, and this way nobody can use the key to run their own prompts. Notes are cached for an hour, which saves quota.
 
-**There are two Gemini models.** On the free tier, `gemini-4-hydrogen` was slow (7 to 18 seconds) and timed out on one order in eight. `gemini-3.5-flash-lite` answered all eight in under 3 seconds each, and its notes were just as accurate. So Flash-Lite goes first and Hydrogen steps in if it fails.
+**There are two Gemini models.** On the free tier, `gemini-4-hydrogen` was slow (7 to 18 seconds) and timed out on one order in eight. `gemini-3.5-flash-lite` answered all eight in under 3 seconds each, and its notes were just as accurate. So Flash-Lite goes first. Both can stall at random on the free tier, so if there is no answer in 4 seconds the other model is asked too, and whichever note arrives first is used.
 
 ## Finding your way around
 

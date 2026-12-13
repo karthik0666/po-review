@@ -50,6 +50,19 @@ test("uses the backup model when the first one fails", async () => {
   assert.deepEqual(asked, ["gemini-3.5-flash-lite", "gemini-4-hydrogen"]);
 });
 
+test("does not wait for a model that stalls", async (t) => {
+  t.mock.method(console, "warn", () => {});
+  let calls = 0;
+  globalThis.fetch = async () => {
+    calls += 1;
+    if (calls === 1) await new Promise((resolve) => setTimeout(resolve, 6_000));
+    return Response.json({ candidates: [{ finishReason: "STOP", content: { parts: [{ text: `Check: answer ${calls}.` }] } }] });
+  };
+  const started = Date.now();
+  assert.equal(await writeNote(order("PO-004"), quote, ""), "Check: answer 2.");
+  assert.ok(Date.now() - started < 5_500);
+});
+
 test("rejects provider errors, empty or cut-off notes, and a missing key", async () => {
   answer("x", "STOP", 429);
   await assert.rejects(writeNote(order("PO-003"), quote, ""), /429/);
