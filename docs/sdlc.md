@@ -10,8 +10,8 @@ Each phase uses the output of the one before it. Status is as of 2026-12-13.
 | 4. UI design | Workflow, data model | Three clickable directions, one chosen | Done |
 | 5. Build | Design, data model, API contract | Working app in `src/`, fixtures in `data/` | Done |
 | 6. Test | Requirements, running app | Unit and browser tests, list of bugs fixed | Done |
-| 7. Deploy | Tested commit, Gemini key, Vercel project | Public URL running the same commit as the default branch | To do |
-| 8. Operate | Logs, operator feedback, new verified outcomes | Rule changes backed by data | After release |
+| 7. Deploy | Tested commit, Gemini key, Vercel project | Public URL running the same commit as the default branch | Done |
+| 8. Operate | Logs, operator feedback, new verified outcomes | Rule changes backed by data | Next |
 
 ## 1. Requirements
 
